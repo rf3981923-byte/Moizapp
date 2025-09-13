@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Glassy Members Portal — Updated Admin</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+      background: linear-gradient(-45deg, #0f2027, #203a43, #2c5364);
+      background-size: 400% 400%;
+      animation: gradientMove 12s ease infinite;
+    }
+    @keyframes gradientMove {
+      0% {background-position: 0% 50%;}
+      50% {background-position: 100% 50%;}
+      100% {background-position: 0% 50%;}
+    }
+
+    .glass {
+      background: rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+    }
+
+    /* Auth Boxes */
+    .authBox {
+      padding: 34px;
+      width: 360px;
+      text-align: center;
+      animation: floatIn 1s ease;
+    }
+    .authBox h2 {
+      font-size: 26px;
+      font-weight: 700;
+      margin-bottom: 16px;
+      background: linear-gradient(90deg,#23a6d5,#e73c7e);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .authBox input {
+      width: 100%;
+      margin: 10px 0;
+      padding: 12px;
+      border-radius: 10px;
+      border: none;
+      outline: none;
+      font-size: 15px;
+      background: rgba(255,255,255,0.06);
+      color: #fff;
+    }
+    .authBox input::placeholder { color: rgba(255,255,255,0.6); }
+    .authBox button {
+      margin-top: 12px;
+      padding: 12px 24px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #23a6d5, #23d5ab);
+      color: white;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform .18s;
+    }
+    .authBox button:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0,0,0,0.3); }
+    #error, #success { margin-top: 10px; font-weight: 600; }
+    #error { color: #ff7b8a; }
+    #success { color: #8ef0c1; }
+    .switch { margin-top: 12px; color: rgba(255,255,255,0.85); cursor: pointer; text-decoration: underline; font-size: 14px; }
+
+    /* Portal */
+    #portal {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+      height: 100vh;
+      padding: 26px;
+      overflow-y: auto;
+      animation: fadeIn 0.8s ease;
+    }
+    #portal h2 {
+      font-size: 34px;
+      font-weight: 800;
+      margin-bottom: 18px;
+      background: linear-gradient(90deg,#ff512f,#dd2476);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 3px 10px rgba(0,0,0,0.25);
+    }
+
+    .form {
+      padding: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      margin-bottom: 18px;
+      border-radius: 12px;
+    }
+    .form input {
+      padding: 10px;
+      border-radius: 10px;
+      border: none;
+      outline: none;
+      width: 180px;
+      background: rgba(255,255,255,0.06);
+      color: #fff;
+    }
+    .form input::placeholder { color: rgba(255,255,255,0.65); }
+
+    .btn { padding: 10px 14px; border-radius: 10px; border: none; font-weight:700; cursor: pointer; color: white; }
+    .good { background: #29b06f; }
+    .notbad { background: #e04b4b; }
+    .btn:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0,0,0,0.25); }
+
+    .topBar {
+      width: 100%;
+      max-width: 900px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin-bottom: 12px;
+      color: white;
+    }
+    .topBar .userInfo { font-weight:700; }
+    .topBar .logout { cursor:pointer; text-decoration:underline; }
+
+    .list { width: 100%; max-width: 900px; }
+
+    .entry {
+      padding: 18px;
+      margin: 12px 0;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      border-radius: 14px;
+      transition: transform .18s, box-shadow .18s;
+      border: 1px solid rgba(255,255,255,0.06);
+      background: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.02));
+      box-shadow: 0 8px 20px rgba(0,0,0,0.35);
+    }
+    .entry:hover { transform: translateY(-6px); box-shadow: 0 18px 40px rgba(0,0,0,0.45); }
+
+    .photo { width: 78px; height:78px; border-radius: 50%; object-fit: cover; border: 3px solid rgba(255,255,255,0.12); }
+    .info { flex:1; color: #fff; }
+    .info b { font-size: 18px; display:block; margin-bottom:6px; }
+    .small { color: rgba(255,255,255,0.78); font-size: 14px; margin:2px 0; }
+
+    .status { display:inline-block; padding:6px 10px; border-radius: 12px; font-weight:700; font-size:13px; margin-bottom:8px; }
+    .status.good { background:#e6f7ef; color:#065a33; }
+    .status.notbad { background:#fff0f0; color:#6b1414; }
+
+    .actions button { margin-left:6px; padding:8px 10px; border-radius:8px; border:none; cursor:pointer; font-weight:700; }
+    .edit { background:#ffd54a; color:#111; }
+    .delete { background:#ff6b6b; color:#fff; }
+
+    @keyframes fadeIn { from {opacity:0;} to {opacity:1;} }
+    @keyframes fadeInUp { from {opacity:0; transform:translateY(20px);} to {opacity:1; transform:translateY(0);} }
+    @keyframes floatIn { from {opacity:0; transform:scale(0.92);} to {opacity:1; transform:scale(1);} }
+  </style>
+</head>
+<body>
+
+  <!-- SIGNUP -->
+  <div id="signupBox" class="authBox glass">
+    <h2>📝 Create Account</h2>
+    <input type="text" id="newUser" placeholder="Choose Username">
+    <input type="password" id="newPass" placeholder="Choose Password">
+    <button onclick="signup()">Sign Up</button>
+    <div id="success"></div>
+    <div id="error"></div>
+    <div class="switch" onclick="showLogin()">Already have account? Login</div>
+  </div>
+
+  <!-- LOGIN -->
+  <div id="loginBox" class="authBox glass" style="display:none;">
+    <h2>🔐 Login</h2>
+    <input type="text" id="username" placeholder="Username">
+    <input type="password" id="password" placeholder="Password">
+    <button onclick="login()">Login</button>
+    <div id="errorLogin"></div>
+    <div class="switch" onclick="showSignup()">No account? Sign Up</div>
+  </div>
+
+  <!-- PORTAL -->
+  <div id="portal" style="display:none; color:white;">
+    <div class="topBar">
+      <div class="userInfo">Logged in as: <span id="currentUserName"></span></div>
+      <div>
+        <span class="logout" onclick="logout()">Logout</span>
+      </div>
+    </div>
+
+    <h2>🌟 Members Portal 🌟</h2>
+
+    <div class="form glass">
+      <input id="name" placeholder="Full Name">
+      <input id="age" type="number" placeholder="Age">
+      <input id="dob" type="date">
+      <input id="edu" placeholder="Education">
+      <input id="photo" type="file" accept="image/*">
+      <button class="btn good" onclick="addMember('Good Result')">Good</button>
+      <button class="btn notbad" onclick="addMember('Not Bad Result')">Not Bad</button>
+    </div>
+
+    <div class="list" id="list"></div>
+  </div>
+
+  <script>
+    // ---------- Reserved Admin Credentials ----------
+    const ADMIN_USERNAME = "Moiz Azam";
+    const ADMIN_PASSWORD = "73339";
+
+    // ---------- Helpers: users ----------
+    function getUsers(){ return JSON.parse(localStorage.getItem("users")||"[]"); }
+    function saveUsers(u){ localStorage.setItem("users", JSON.stringify(u)); }
+
+    // ---------- Signup ----------
+    function signup(){
+      const u = document.getElementById("newUser").value.trim();
+      const p = document.getElementById("newPass").value.trim();
+      document.getElementById("error").innerText = "";
+      document.getElementById("success").innerText = "";
+
+      if(!u || !p) { document.getElementById("error").innerText = "⚠️ Fill all fields!"; return; }
+      if(u === ADMIN_USERNAME) { document.getElementById("error").innerText = "⚠️ This username is reserved."; return; }
+
+      let users = getUsers();
+      if(users.find(x=>x.user === u)) { document.getElementById("error").innerText = "⚠️ Username already exists!"; return; }
+
+      users.push({ user: u, pass: p });
+      saveUsers(users);
+      document.getElementById("success").innerText = "✅ Account created! You can login.";
+      document.getElementById("newUser").value = "";
+      document.getElementById("newPass").value = "";
+    }
+
+    // ---------- Show/hide auth boxes ----------
+    function showLogin(){
+      document.getElementById("signupBox").style.display = "none";
+      document.getElementById("loginBox").style.display = "block";
+      document.getElementById("errorLogin").innerText = "";
+    }
+    function showSignup(){
+      document.getElementById("loginBox").style.display = "none";
+      document.getElementById("signupBox").style.display = "block";
+      document.getElementById("error").innerText = "";
+      document.getElementById("success").innerText = "";
+    }
+
+    // ---------- Current session ----------
+    let currentUser = null; // will be 'admin' for admin, otherwise username
+
+    // ---------- Login ----------
+    function login(){
+      const u = document.getElementById("username").value.trim();
+      const p = document.getElementById("password").value.trim();
+      document.getElementById("errorLogin").innerText = "";
+
+      // Admin check (fixed)
+      if(u === ADMIN_USERNAME && p === ADMIN_PASSWORD){
+        currentUser = "admin";
+        onSuccessfulLogin(u);
+        return;
+      }
+
+      let users = getUsers();
+      if(users.find(x=>x.user === u && x.pass === p)){
+        currentUser = u;
+        onSuccessfulLogin(u);
+      } else {
+        document.getElementById("errorLogin").innerText = "❌ Wrong username or password!";
+      }
+    }
+
+    function onSuccessfulLogin(displayName){
+      // hide auth, show portal
+      document.getElementById("signupBox").style.display = "none";
+      document.getElementById("loginBox").style.display = "none";
+      document.getElementById("portal").style.display = "flex";
+      document.getElementById("currentUserName").innerText = displayName;
+      render();
+    }
+
+    function logout(){
+      currentUser = null;
+      document.getElementById("portal").style.display = "none";
+      document.getElementById("loginBox").style.display = "block";
+      document.getElementById("username").value = "";
+      document.getElementById("password").value = "";
+    }
+
+    // ---------- Members storage ----------
+    function loadMembers(){ return JSON.parse(localStorage.getItem('members')||'[]'); }
+    function saveMembers(items){ localStorage.setItem('members', JSON.stringify(items)); }
+
+    // Admin-only: add/edit/delete. Others: view only.
+    function addMember(status){
+      if(currentUser !== "admin") return alert("Only Admin (Moiz Azam) can add members.");
+      const name = document.getElementById('name').value.trim();
+      const age = document.getElementById('age').value.trim();
+      const dob = document.getElementById('dob').value;
+      const edu = document.getElementById('edu').value.trim();
+      const photoInput = document.getElementById('photo');
+
+      if(!name) return alert("Please enter name");
+
+      if(photoInput.files && photoInput.files[0]){
+        const reader = new FileReader();
+        reader.onload = e => saveMember(name, age, dob, edu, status, e.target.result);
+        reader.readAsDataURL(photoInput.files[0]);
+      } else {
+        saveMember(name, age, dob, edu, status, null);
+      }
+    }
+
+    function saveMember(name, age, dob, edu, status, photo){
+      const member = { id: Date.now(), name, age, dob, edu, status, photo };
+      const items = loadMembers(); items.push(member); saveMembers(items);
+      render();
+      // clear fields
+      document.getElementById('name').value='';
+      document.getElementById('age').value='';
+      document.getElementById('dob').value='';
+      document.getElementById('edu').value='';
+      document.getElementById('photo').value='';
+    }
+
+    function deleteMember(id){
+      if(currentUser !== "admin") { alert("Only Admin can delete members."); return; }
+      if(!confirm("Delete this member?")) return;
+      let items = loadMembers().filter(m => m.id !== id);
+      saveMembers(items);
+      render();
+    }
+
+    function editMember(id){
+      if(currentUser !== "admin") { alert("Only Admin can edit members."); return; }
+      let items = loadMembers();
+      let m = items.find(x => x.id === id);
+      if(!m) return;
+      // fill form with member data and remove old record (admin will re-save as new)
+      document.getElementById('name').value = m.name;
+      document.getElementById('age').value = m.age;
+      document.getElementById('dob').value = m.dob;
+      document.getElementById('edu').value = m.edu;
+      // remove old
+      deleteMember(id);
+    }
+
+    function render(){
+      const items = loadMembers();
+      const listEl = document.getElementById('list');
+      listEl.innerHTML = '';
+
+      // fixed member on top
+      const fixed = {
+        id: "fixed-1",
+        name: "Mueez Azam (Youth MP)",
+        age: "20",
+        dob: "2005-01-01",
+        edu: "Political Science",
+        status: "Good Result",
+        photo: "https://via.placeholder.com/100"
+      };
+
+      const all = [fixed, ...items];
+
+      all.forEach(m => {
+        // create entry
+        const div = document.createElement('div');
+        div.className = 'entry glass';
+        // actions visible only to admin and not for fixed member
+        const canManage = (currentUser === "admin" && m.id !== "fixed-1");
+
+        div.innerHTML = `
+          <img class="photo" src="${m.photo || 'https://via.placeholder.com/100'}" alt="photo">
+          <div class="info">
+            <div class="status ${m.status==='Good Result' ? 'good' : 'notbad'}">${m.status}</div>
+            <b>${escapeHtml(m.name)}</b>
+            <div class="small">🎂 DOB: ${m.dob || "-"}</div>
+            <div class="small">👤 Age: ${m.age || "-"}</div>
+            <div class="small">🎓 Education: ${m.edu || "-"}</div>
+          </div>
+          ${ canManage ? `
+            <div class="actions">
+              <button class="edit" onclick="editMember(${m.id})">✏️ Edit</button>
+              <button class="delete" onclick="deleteMember(${m.id})">🗑️ Delete</button>
+            </div>` : '' }
+        `;
+        listEl.appendChild(div);
+      });
+    }
+
+    // small helper to avoid injection in displayed names
+    function escapeHtml(text){
+      if(!text) return '';
+      return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+                 .replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+    }
+
+    // initialize: show signup by default
+    document.getElementById("signupBox").style.display = "block";
+    document.getElementById("loginBox").style.display = "none";
+    document.getElementById("portal").style.display = "none";
+
+    // render list if someone already logged in (session not persisted here)
+    // but keep portal hidden — user must login
+    // if you want persistent login across refresh, we can store currentUser in localStorage
+
+  </script>
+</body>
+</html>
